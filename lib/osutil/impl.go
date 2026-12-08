@@ -131,3 +131,16 @@ func syncTimeout(timeout time.Duration) error {
 		return err
 	}
 }
+
+func waitForDeviceEventsProcessed(timeout time.Duration) error {
+	cmd := exec.Command("udevadm", "settle")
+	if timeout >= 0 {
+		cmd.Args = append(cmd.Args,
+			"-t", fmt.Sprintf("%d", int64(timeout.Seconds())))
+	}
+	if output, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("udevadm settle: %s: %s",
+			string(output), err)
+	}
+	return nil
+}
