@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/Cloud-Foundations/Dominator/lib/mbr"
 	"github.com/Cloud-Foundations/Dominator/lib/osutil"
@@ -16,6 +15,9 @@ var sysfsDirectory = "/sys/block"
 
 func (u *Unpacker) addDevice(deviceId string) error {
 	u.updateUsageTime()
+	if err := osutil.WaitForDeviceEventsProcessed(-1); err != nil {
+		u.logger.Println(err)
+	}
 	scannedDevices, err := scanDevices()
 	if err != nil {
 		return err
@@ -52,11 +54,10 @@ func (u *Unpacker) addSpecfiedDevice(deviceId, deviceName string) error {
 	if err := mbr.WriteDefault(devicePath, mbr.TABLE_TYPE_MSDOS); err != nil {
 		return err
 	}
-	device.partitionTimestamp = time.Now()
+	// Note that device nodes might not be ready yet. We'll worry about that
+	// when we need them to make a file-system, by which time they might be
+	// ready anyway.
 	u.pState.Devices[deviceId] = device
-	if err := osutil.WaitForDeviceEventsProcessed(-1); err != nil {
-		u.logger.Println(err)
-	}
 	return u.writeStateWithLock()
 }
 
