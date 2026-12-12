@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/Cloud-Foundations/Dominator/lib/mbr"
+	"github.com/Cloud-Foundations/Dominator/lib/osutil"
 	"github.com/Cloud-Foundations/Dominator/lib/stringutil"
 )
 
@@ -53,6 +54,9 @@ func (u *Unpacker) addSpecfiedDevice(deviceId, deviceName string) error {
 	}
 	device.partitionTimestamp = time.Now()
 	u.pState.Devices[deviceId] = device
+	if err := osutil.WaitForDeviceEventsProcessed(-1); err != nil {
+		u.logger.Println(err)
+	}
 	return u.writeStateWithLock()
 }
 

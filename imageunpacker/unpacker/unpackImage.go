@@ -229,6 +229,9 @@ func (stream *streamManagerState) mkfs(fs *filesystem.FileSystem,
 	stream.unpacker.rwMutex.RLock()
 	device := stream.unpacker.pState.Devices[stream.streamInfo.DeviceId]
 	stream.unpacker.rwMutex.RUnlock()
+	// TODO(rgooch): in principle this wait is no longer needed since adding a
+	//               call to osutil.WaitForDeviceEventsProcessed() after
+	//               partitioning. Consider removing this.
 	// udev has a bug where the partition device node is created and sometimes
 	// is removed and then created again. Based on experiments the device node
 	// is gone for ~15 milliseconds. Wait long enough since the partition was
